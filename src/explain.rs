@@ -14,7 +14,7 @@ use crate::lang::{day_name, Lang, Text};
 use crate::problem::{Problem, Req, ReqId};
 use crate::sat::{Limits, Lit};
 use std::collections::VecDeque;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Item {
@@ -364,8 +364,13 @@ fn search_conflicts(
         return out;
     }
     let mut search = Search::new(p, |_| true);
-    let limits = Limits { deadline: Some(deadline), conflicts: None };
+    let mut limits = Limits { deadline: Some(deadline), conflicts: None };
     while out.len() < most {
+        if !gone.is_empty() {
+            // One conflict is known; do not keep the user waiting for more.
+            let soon = Instant::now() + Duration::from_secs(3);
+            limits.deadline = Some(deadline.min(soon));
+        }
         let set = search.all(&gone);
         match search.solve(&set, limits) {
             Ok(Answer::NewPool) => continue,
@@ -457,11 +462,11 @@ fn describe(p: &Problem, sc: &School, item: &Item, show_room: bool) -> Text {
                     format!("{}, {}: долоо хоногт {} цаг", l.class_text, l.subject, l.hours);
                 match l.doubles {
                     0 => {}
-                    1 => a.push_str(", 1 of them double"),
-                    n => a.push_str(&format!(", {n} of them doubles")),
+                    1 => a.push_str(", including 1 double lesson"),
+                    n => a.push_str(&format!(", including {n} double lessons")),
                 }
                 if l.doubles > 0 {
-                    b.push_str(&format!(", үүнээс {} нь хос цаг", l.doubles));
+                    b.push_str(&format!(", үүнээс {} удаа нь хос цагаар", l.doubles));
                 }
                 if !teachers.is_empty() {
                     a.push_str(&format!(", teacher {}", teachers.join(" + ")));

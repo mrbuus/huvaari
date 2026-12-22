@@ -128,16 +128,15 @@ impl Page<'_> {
             View::Class(c) => (sc.classes[c].first, sc.classes[c].last),
             _ => (used.iter().copied().min().unwrap_or(0), used.iter().copied().max().unwrap_or(0)),
         };
-        // Hours a group misses are not counted twice for the class.
-        let mut distinct: Vec<(usize, usize)> =
-            self.t.iter().filter(|e| self.shows(v, e)).map(|e| (e.day, e.period)).collect();
-        distinct.sort_unstable();
-        distinct.dedup();
+        let hours = match v {
+            View::Teacher(_) => lang.hours(used.len()),
+            _ => String::new(),
+        };
         let _ = write!(
             self.out,
             "<section id=\"{id}\"><h3>{} <small>{}</small></h3>\n<table class=\"g\"><thead><tr><th>{}</th>",
             esc(name),
-            esc(&lang.hours(distinct.len())),
+            esc(&hours),
             lang.pick("Period", "Цаг")
         );
         for d in 0..sc.days {

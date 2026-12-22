@@ -344,8 +344,8 @@ impl<'a> Encoding<'a> {
     }
 
     /// Prefer these hours when the solver has a free choice.
-    pub fn prefer(&mut self, hours: &[(usize, usize)]) {
-        for &(c, t) in hours {
+    pub fn prefer(&mut self, hours: &[crate::engine::OldHour]) {
+        for &(c, t, _) in hours {
             for l in [self.single[c][t], self.taught[c][t]].into_iter().flatten() {
                 self.solver.set_phase(l.var() as u32, true);
             }

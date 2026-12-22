@@ -286,8 +286,8 @@ fn solve(args: &[String], lang: Option<Lang>) -> Result<u8, Fail> {
         return Ok(1);
     }
 
-    let keep: Vec<(usize, usize)> =
-        old.iter().flatten().map(|e| (e.lesson, e.day * sc.periods + e.period)).collect();
+    let keep: Vec<engine::OldHour> =
+        old.iter().flatten().map(|e| (e.lesson, e.day * sc.periods + e.period, e.room)).collect();
     let mut report = |e: Event| {
         if quiet {
             return;

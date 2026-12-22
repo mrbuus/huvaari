@@ -1,0 +1,8 @@
+key,value
+school,Example University - Department of Computing
+language,en
+days,5
+periods,6
+period_times,08:00-09:30|09:40-11:10|11:20-12:50|13:40-15:10|15:20-16:50|17:00-18:30
+weight_student_gap,6
+weight_late_start,1

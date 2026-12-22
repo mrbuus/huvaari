@@ -1,0 +1,23 @@
+No timetable can exist.
+
+Conflict 1: Teacher Математик 1: the lessons below need 19 hours, but at most 18 can be placed.
+  - 7а, Математик: 5 hours a week, teacher Математик 1 [lessons.csv line 2]
+  - 7б, Математик: 5 hours a week, teacher Математик 1 [lessons.csv line 3]
+  - 8а, Математик: 5 hours a week, teacher Математик 1 [lessons.csv line 4]
+  - 8б, Математик: 4 hours a week, teacher Математик 1 [lessons.csv line 5]
+  - Teacher Математик 1 is not available on Monday [teachers.csv line 2]
+  - Teacher Математик 1 is not available on Tuesday [teachers.csv line 2]
+  Relaxing any one of these resolves this conflict.
+
+Conflict 2: These requirements cannot all be met at the same time.
+  - Teacher Түүх 1 is not available on Friday [teachers.csv line 6]
+  - 7а, Түүх (teacher Түүх 1) is fixed on Friday, period 1 [fixed.csv line 4]
+  Relaxing any one of these resolves this conflict.
+
+Conflict 3: These requirements cannot all be met at the same time.
+  - 7а, Хими: 2 hours a week, including 1 double lesson, teacher Хими 1, room лаборатори [lessons.csv line 8]
+  - 8б, Биологи: 3 hours a week, including 1 double lesson, teacher Биологи 1, room лаборатори [lessons.csv line 11]
+  - 7а, Хими (teacher Хими 1) is fixed on Wednesday, period 3 [fixed.csv line 2]
+  - 8б, Биологи (teacher Биологи 1) is fixed on Wednesday, period 3 [fixed.csv line 3]
+  - Only one room suits: Лаб 1
+  Relaxing any one of these resolves this conflict.

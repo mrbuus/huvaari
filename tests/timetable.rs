@@ -2,7 +2,7 @@
 
 use huvaari::anneal::{self, Budget};
 use huvaari::check::check;
-use huvaari::engine::{solve, Options, Solution};
+use huvaari::engine::{solve, OldHour, Options, Solution};
 use huvaari::explain::{explain, Conflict, Item};
 use huvaari::input::{self, Entry, Files, School};
 use huvaari::problem::{compile, entries, Problem, Req};
@@ -157,7 +157,7 @@ fn quick(steps: u64, seed: u64) -> Options {
     Options { budget: Budget::Steps(steps), seed, ..Options::default() }
 }
 
-fn run(p: &Problem, keep: &[(usize, usize)], o: &Options) -> Solution {
+fn run(p: &Problem, keep: &[OldHour], o: &Options) -> Solution {
     solve(p, keep, o, &mut |_| {})
 }
 
@@ -305,7 +305,8 @@ fn a_change_moves_few_lessons() {
     let Solution::Found(b, _) = run(&p, &[], &quick(200_000, 1)) else { panic!() };
     let old = entries(&p, &b);
     // Nothing changed: nothing moves.
-    let hours: Vec<_> = old.iter().map(|e| (e.lesson, e.day * sc.periods + e.period)).collect();
+    let hours: Vec<_> =
+        old.iter().map(|e| (e.lesson, e.day * sc.periods + e.period, e.room)).collect();
     let p = compile(&sc, Some(&old)).unwrap();
     let Solution::Found(b, _) = run(&p, &hours, &quick(100_000, 1)) else { panic!() };
     let same = entries(&p, &b);

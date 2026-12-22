@@ -41,10 +41,13 @@ pub enum Solution {
     Unknown,
 }
 
-/// Solve `p`. `keep` lists hours (course, slot) to hold on to if possible.
+/// An hour of an earlier timetable: course, slot and room.
+pub type OldHour = (usize, usize, Option<usize>);
+
+/// Solve `p`. `keep` lists hours to hold on to if possible.
 pub fn solve(
     p: &Problem,
-    keep: &[(usize, usize)],
+    keep: &[OldHour],
     opt: &Options,
     report: &mut (dyn FnMut(Event) + Send),
 ) -> Solution {
@@ -63,6 +66,9 @@ pub fn solve(
         let (blocks, kept) = keep_most(&mut enc, keep, first, limits);
         report(Event::Kept(kept, keep.len()));
         blocks
+            .chunk_by(|a, b| a.slot / p.periods == b.slot / p.periods)
+            .flat_map(|day| old_rooms(p, day, keep).unwrap_or(day.to_vec()))
+            .collect()
     };
     drop(enc);
     report(Event::First(clock.elapsed(), crate::anneal::cost(p, &start)));
@@ -93,12 +99,12 @@ pub fn solve(
 /// single old hour (unless a limit was hit).
 fn keep_most(
     enc: &mut Encoding,
-    keep: &[(usize, usize)],
+    keep: &[OldHour],
     fallback: Vec<Block>,
     limits: Limits,
 ) -> (Vec<Block>, usize) {
     let step = Limits { conflicts: Some(20_000), ..limits };
-    let mut held: Vec<Lit> = keep.iter().filter_map(|&(c, t)| enc.taught(c, t)).collect();
+    let mut held: Vec<Lit> = keep.iter().filter_map(|&(c, t, _)| enc.taught(c, t)).collect();
     let mut dropped = vec![];
     let mut best = fallback;
     let mut sure = 0;
@@ -135,4 +141,31 @@ fn keep_most(
         }
     }
     (best, sure)
+}
+
+/// Give the blocks of one day their old rooms and the others what is left.
+/// `None` when that does not work out; the rooms found by matching stay then.
+fn old_rooms(p: &Problem, day: &[Block], keep: &[OldHour]) -> Option<Vec<Block>> {
+    let mut out = day.to_vec();
+    let before = |b: &Block| {
+        let hour = keep.iter().find(|k| (k.0, k.1) == (b.course, b.slot))?;
+        hour.2.filter(|r| p.courses[b.course].rooms.contains(r))
+    };
+    // Blocks with an old room come first.
+    out.sort_by_key(|b| before(b).is_none());
+    for i in 0..out.len() {
+        let b = out[i];
+        let rooms = &p.courses[b.course].rooms;
+        if rooms.is_empty() {
+            continue;
+        }
+        let free = |r: usize| {
+            out[..i]
+                .iter()
+                .all(|o| o.room != Some(r) || o.slot + o.len <= b.slot || b.slot + b.len <= o.slot)
+        };
+        let first = before(&b).into_iter().chain(rooms.iter().copied()).find(|&r| free(r));
+        out[i].room = Some(first?);
+    }
+    Some(out)
 }

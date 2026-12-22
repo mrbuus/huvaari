@@ -238,10 +238,11 @@ fn distance(a: &str, b: &str) -> usize {
 /// "did you mean" for a name that was not found.
 fn suggest<'a>(name: &str, known: impl Iterator<Item = &'a str>) -> Text {
     let name = key(name);
-    let limit = 1 + name.chars().count() / 5;
+    // Class names like 7a and 7c are all one letter apart; do not guess there.
+    let limit = name.chars().count().div_ceil(4).saturating_sub(1).min(3);
     let best = known.map(|k| (distance(&name, &key(k)), k)).min();
     match best {
-        Some((d, k)) if d <= limit => {
+        Some((d, k)) if d <= limit && limit > 0 => {
             Text::new(format!(" - did you mean '{k}'?"), format!(" - '{k}' гэж бичих гэсэн үү?"))
         }
         _ => Text::new("", ""),
@@ -571,7 +572,10 @@ impl Reader {
             });
         }
         for r in &sc.rooms {
-            if !r.kind.is_empty() && seen.contains_key(&key(&r.kind)) {
+            // A gym called "Gym" of type "gym" is fine while it is the only one.
+            let alone = sc.rooms.iter().filter(|x| key(&x.kind) == key(&r.kind)).count() == 1;
+            let named_so = seen.contains_key(&key(&r.kind));
+            if !r.kind.is_empty() && named_so && !(alone && key(&r.name) == key(&r.kind)) {
                 self.issue(
                     t.file,
                     r.line,

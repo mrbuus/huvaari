@@ -1,0 +1,15 @@
+14 problem(s) in the input:
+settings.csv line 3: periods: expected a whole number from 1 to 24, found 'six'
+settings.csv line 4: unknown setting 'colour'
+rooms.csv line 4: '101' is already on line 2
+classes.csv line 3: students: expected a whole number from 0 to 100000, found 'thirty'
+classes.csv line 3: first_period is after last_period
+teachers.csv line 2: 'Funday' is not a day (use Mon, Tue, ... or Даваа, Мягмар, ...)
+teachers.csv line 2: 'Tue:5-2': the first period is after the last
+teachers.csv line 3: 'Sun' is outside the 5-day school week
+lessons.csv line 2: teacher 'Smith-l' is not in teachers.csv - did you mean 'Smith-1'?
+lessons.csv line 3: class '7c' is not in classes.csv
+lessons.csv line 3: hours: expected a whole number from 1 to 40, found '0'
+lessons.csv line 4: doubles (pairs of consecutive periods): expected a whole number from 0 to 1, found '2'
+lessons.csv line 5: teacher 'Smith-l' is not in teachers.csv - did you mean 'Smith-1'?
+lessons.csv line 5: the same class, subject and teacher as line 2; join the rows

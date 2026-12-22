@@ -1,0 +1,5 @@
+class,subject,teacher,hours,doubles,room
+7a,Math,Smith-l,5,,
+7c,Math,Smith-1,0,,
+7b,Physics,Jones-1,2,2,lab
+7a,Math,Smith-l,5,,

@@ -1,0 +1,66 @@
+﻿class,subject,teacher,day,period,room
+CS1+SE1,Calculus (lecture),Lecturer A,Friday,6,Hall 2
+CS1+SE1,Calculus (lecture),Lecturer A,Thursday,3,Hall 2
+CS1/1,Calculus (seminar),Assistant 1,Monday,3,Room 202
+CS1/2,Calculus (seminar),Assistant 1,Tuesday,1,Room 202
+SE1/1,Calculus (seminar),Assistant 1,Thursday,4,Room 201
+SE1/2,Calculus (seminar),Assistant 1,Wednesday,1,Room 203
+CS1+SE1,Programming (lecture),Lecturer B,Thursday,1,Hall 2
+CS1+SE1,Programming (lecture),Lecturer B,Friday,1,Hall 2
+CS1/1,Programming (lab),Assistant 2,Tuesday,1,Lab A
+CS1/1,Programming (lab),Assistant 2,Tuesday,2,Lab A
+CS1/2,Programming (lab),Assistant 3,Wednesday,2,Lab A
+CS1/2,Programming (lab),Assistant 3,Wednesday,4,Lab A
+SE1/1,Programming (lab),Assistant 2,Friday,3,Lab C
+SE1/1,Programming (lab),Assistant 2,Friday,4,Lab C
+SE1/2,Programming (lab),Assistant 3,Tuesday,2,Lab B
+SE1/2,Programming (lab),Assistant 3,Tuesday,3,Lab B
+CS1+SE1,Discrete Mathematics,Lecturer C,Monday,1,Hall 1
+CS1+SE1,Discrete Mathematics,Lecturer C,Thursday,2,Hall 1
+CS1,English,Assistant 4,Wednesday,1,Hall 2
+SE1,English,Assistant 4,Tuesday,1,Room 201
+SE1,English,Assistant 4,Friday,2,Room 201
+CS2+SE2,Algorithms (lecture),Lecturer C,Tuesday,2,Hall 2
+CS2+SE2,Algorithms (lecture),Lecturer C,Wednesday,3,Hall 2
+CS2/1,Algorithms (lab),Assistant 3,Wednesday,4,Lab A
+CS2/2,Algorithms (lab),Assistant 3,Thursday,3,Lab B
+SE2/1,Algorithms (lab),Assistant 5,Wednesday,4,Lab C
+SE2/2,Algorithms (lab),Assistant 5,Friday,3,Lab A
+CS2+SE2,Databases (lecture),Lecturer D,Monday,1,Hall 2
+CS2+SE2,Databases (lecture),Lecturer D,Tuesday,1,Hall 2
+CS2/1,Databases (lab),Assistant 5,Thursday,1,Lab B
+CS2/1,Databases (lab),Assistant 5,Thursday,2,Lab B
+CS2/2,Databases (lab),Assistant 2,Thursday,1,Lab C
+CS2/2,Databases (lab),Assistant 2,Thursday,2,Lab C
+SE2/1,Databases (lab),Assistant 5,Friday,1,Lab A
+SE2/1,Databases (lab),Assistant 5,Friday,2,Lab A
+SE2/2,Databases (lab),Assistant 2,Friday,1,Lab C
+SE2/2,Databases (lab),Assistant 2,Friday,2,Lab C
+CS2+SE2,Statistics,Lecturer A,Monday,3,Hall 2
+CS2+SE2,Statistics,Lecturer A,Wednesday,2,Hall 2
+CS2,Computer Architecture,Lecturer E,Monday,2,Room 201
+CS2,Computer Architecture,Lecturer E,Wednesday,1,Room 201
+CS2,Computer Architecture,Lecturer E,Friday,1,Room 201
+SE2,Software Design,Lecturer F,Monday,2,Hall 1
+SE2,Software Design,Lecturer F,Tuesday,3,Hall 1
+SE2,Software Design,Lecturer F,Wednesday,1,Hall 1
+CS3+SE3,Operating Systems,Lecturer E,Tuesday,1,Hall 1
+CS3+SE3,Operating Systems,Lecturer E,Thursday,1,Hall 1
+CS3+SE3,Operating Systems,Lecturer E,Friday,2,Hall 1
+CS3+SE3,Computer Networks,Lecturer D,Tuesday,2,Hall 1
+CS3+SE3,Computer Networks,Lecturer D,Friday,1,Hall 1
+CS3/1,Computer Networks (lab),Assistant 4,Thursday,3,Lab A
+CS3/2,Computer Networks (lab),Assistant 4,Monday,1,Lab A
+SE3,Computer Networks (lab),Assistant 4,Monday,2,Lab B
+CS3,Machine Learning,Lecturer B,Tuesday,3,Room 201
+CS3,Machine Learning,Lecturer B,Tuesday,4,Room 201
+CS3,Machine Learning,Lecturer B,Thursday,2,Room 201
+SE3,Web Engineering,Lecturer F,Monday,1,Lab B
+SE3,Web Engineering,Lecturer F,Friday,3,Lab B
+SE3,Web Engineering,Lecturer F,Friday,4,Lab B
+CS4,Compilers,Lecturer C,Tuesday,1,Room 203
+CS4,Compilers,Lecturer C,Thursday,1,Room 203
+CS4,Compilers,Lecturer C,Friday,1,Room 203
+CS4,Distributed Systems,Lecturer E,Wednesday,2,Lab C
+CS4,Distributed Systems,Lecturer E,Wednesday,3,Lab C
+CS4,Research Seminar,Lecturer B+Lecturer E,Wednesday,4,Room 202

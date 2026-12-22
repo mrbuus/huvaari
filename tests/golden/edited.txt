@@ -1,0 +1,15 @@
+6 broken rule(s):
+  - CS1+SE1 Calculus (lecture) at Friday, period 6: teacher Lecturer A is not available
+  - CS1/2 Programming (lab): 0 double lessons instead of 1
+  - CS1 English: 1 hours placed instead of 2
+  - Wednesday, period 4: teacher Assistant 3 is used twice, by CS1/2 Programming (lab) and CS2/1 Algorithms (lab)
+  - Wednesday, period 4: room Lab A is used twice, by CS1/2 Programming (lab) and CS2/1 Algorithms (lab)
+  - class SE1 has 5 hours on Friday
+Quality (count x weight = points, 0 is perfect):
+  gaps for students                   14 x   6 =     84
+  late starts for students             1 x   1 =      1
+  gaps for teachers                    1 x   2 =      2
+  subject crowded into few days        1 x   5 =      5
+  unwanted hours                       1 x   3 =      3
+  room changes within a lesson         0 x   1 =      0
+  total                                               95

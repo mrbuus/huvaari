@@ -407,8 +407,10 @@ pub fn anneal(
         .flat_map(|x| [x.gap, x.late, x.isolated])
         .chain([p.spread, p.room_change])
         .filter(|&w| w > 0);
-    let hot = weights.clone().max().unwrap_or(1) as f64;
-    let cold = weights.min().unwrap_or(1) as f64 * 0.15;
+    // Start and end temperature, relative to the largest and smallest weight;
+    // chosen by trying a few values on generated schools.
+    let hot = weights.clone().max().unwrap_or(1) as f64 * 0.5;
+    let cold = weights.min().unwrap_or(1) as f64 * 0.1;
     let room_share = if p.room_change > 0 { 0.2 } else { 0.05 };
     let clock = Instant::now();
     let (mut temp, mut reported, mut last_report) = (hot, best.1, Duration::ZERO);

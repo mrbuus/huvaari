@@ -118,9 +118,13 @@ pub fn school(classes: usize, seed: u64, lang: Lang) -> Vec<(&'static str, Strin
             } else {
                 vec![class]
             };
+            // The two halves of a class have lessons at once, so they need
+            // different teachers.
+            let mut busy = None;
             for a in audiences {
                 let loads = staff.entry(short).or_default();
-                let i = match loads.iter().position(|h| h + hours <= 20) {
+                let i = match (0..loads.len()).find(|&i| loads[i] + hours <= 20 && busy != Some(i))
+                {
                     Some(i) => i,
                     None => {
                         loads.push(0);
@@ -129,6 +133,7 @@ pub fn school(classes: usize, seed: u64, lang: Lang) -> Vec<(&'static str, Strin
                     }
                 };
                 loads[i] += hours;
+                busy = Some(i);
                 // Mathematics is better not taught at the end of the shift.
                 let last = if morning(g) { shift } else { 2 * shift };
                 let unwanted =
@@ -154,7 +159,9 @@ pub fn school(classes: usize, seed: u64, lang: Lang) -> Vec<(&'static str, Strin
     for name in &teachers {
         let day = |r: &mut Rng| day_name(r.below(5), lang).to_string();
         // One in five has a morning or an afternoon off, others have wishes.
+        // The first of each subject is always there (they have fixed lessons).
         let off = match rng.below(10) {
+            _ if name.ends_with(" 1") => String::new(),
             0 => format!("{}:1-{shift}", day(&mut rng)),
             1 => format!("{}:{}-{}", day(&mut rng), shift + 1, 2 * shift),
             _ => String::new(),

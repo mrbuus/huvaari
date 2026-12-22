@@ -1,0 +1,9 @@
+room,type,capacity
+Hall 1,lecture,120
+Hall 2,lecture,110
+Room 201,seminar,60
+Room 202,seminar,36
+Room 203,seminar,36
+Lab A,computer lab,30
+Lab B,computer lab,30
+Lab C,computer lab,24
