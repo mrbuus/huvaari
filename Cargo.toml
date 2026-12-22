@@ -2,7 +2,7 @@
 name = "huvaari"
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.80"
+rust-version = "1.82"
 license = "MIT"
 description = "School and university timetabling on top of a CDCL SAT solver written from scratch"
 repository = "https://github.com/mrbuus/huvaari"

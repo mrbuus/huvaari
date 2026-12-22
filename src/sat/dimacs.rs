@@ -43,8 +43,7 @@ pub fn parse(text: &str) -> Result<Cnf, String> {
             return Err(format!("line {n}: clause before the 'p cnf' line"));
         };
         for tok in line.split_whitespace() {
-            let x: i32 =
-                tok.parse().map_err(|_| format!("line {n}: '{tok}' is not a literal"))?;
+            let x: i32 = tok.parse().map_err(|_| format!("line {n}: '{tok}' is not a literal"))?;
             if x == 0 {
                 clauses.push(std::mem::take(&mut cur));
             } else if x.unsigned_abs() as usize > vars {

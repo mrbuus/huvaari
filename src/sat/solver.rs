@@ -557,8 +557,7 @@ impl Solver {
         let lits = self.lits(c);
         let lbd = self.compute_lbd(&lits).min(m & LBD_MASK).max(1);
         let used = if lbd <= TIER2 { 2 } else { 1 };
-        self.arena[c as usize + 1] =
-            m & !(LBD_MASK | USED_MASK) | lbd | used << USED_SHIFT;
+        self.arena[c as usize + 1] = m & !(LBD_MASK | USED_MASK) | lbd | used << USED_SHIFT;
     }
 
     /// First-UIP analysis. Fills `self.learnt` (asserting literal first, a
