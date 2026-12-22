@@ -1,0 +1,24 @@
+[package]
+name = "huvaari"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+license = "MIT"
+description = "School and university timetabling on top of a CDCL SAT solver written from scratch"
+repository = "https://github.com/mrbuus/huvaari"
+readme = "README.md"
+keywords = ["sat", "timetabling", "cdcl", "scheduling"]
+categories = ["command-line-utilities", "science"]
+
+[dependencies]
+
+[profile.release]
+debug = "line-tables-only"
+lto = "thin"
+codegen-units = 1
+
+[profile.dev]
+opt-level = 1
+
+[lints.rust]
+unsafe_code = "forbid"
