@@ -125,7 +125,18 @@ fn var_if(s: &mut Solver, ok: bool) -> Option<Lit> {
 }
 
 impl<'a> Encoding<'a> {
-    pub fn new(p: &'a Problem, explain: bool) -> Encoding<'a> {
+    /// The encoding used to find a timetable: every requirement is built in.
+    pub fn new(p: &'a Problem) -> Encoding<'a> {
+        Encoding::build(p, false, |_| true)
+    }
+
+    /// The encoding used to explain a failure, with a switch for every
+    /// requirement. Courses that are not `included` are left out.
+    pub fn explaining(p: &'a Problem, included: impl Fn(usize) -> bool) -> Encoding<'a> {
+        Encoding::build(p, true, included)
+    }
+
+    fn build(p: &'a Problem, explain: bool, included: impl Fn(usize) -> bool) -> Encoding<'a> {
         let mut s = Solver::new();
         let switches =
             explain.then(|| p.reqs.iter().map(|_| Lit::pos(s.new_var())).collect::<Vec<_>>());
@@ -173,7 +184,7 @@ impl<'a> Encoding<'a> {
                 }
             }
             for (starts, n) in [(&single, singles), (&double, course.doubles)] {
-                if n == 0 {
+                if n == 0 || !included(c) {
                     continue;
                 }
                 let xs: Vec<Lit> = starts.iter().flatten().copied().collect();
@@ -198,6 +209,11 @@ impl<'a> Encoding<'a> {
         }
         for &(c, t, r) in &p.pins {
             let mut cl = guard(r);
+            if p.courses[c].doubles > 0 {
+                // A fixed hour of a double lesson brings a second hour along,
+                // so the conflict must name the lesson as well.
+                cl.extend(guard(c));
+            }
             cl.extend(e.taught[c][t]);
             s.add_clause(&cl);
         }
@@ -246,7 +262,8 @@ impl<'a> Encoding<'a> {
 
         e.solver = s;
         e.switches = switches;
-        let mut sets: Vec<&Vec<usize>> = p.courses.iter().map(|c| &c.rooms).collect();
+        let mut sets: Vec<&Vec<usize>> =
+            (0..p.courses.len()).filter(|&c| included(c)).map(|c| &p.courses[c].rooms).collect();
         sets.sort_unstable();
         sets.dedup();
         for set in sets {
@@ -257,7 +274,8 @@ impl<'a> Encoding<'a> {
         e
     }
 
-    fn pool(&mut self, rooms: &[usize]) -> usize {
+    /// The rule for this set of rooms, made on first use.
+    pub fn pool(&mut self, rooms: &[usize]) -> usize {
         if let Some(i) = self.pools.iter().position(|x| x.rooms == rooms) {
             return i;
         }

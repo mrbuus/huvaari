@@ -50,7 +50,7 @@ pub fn solve(
 ) -> Solution {
     let clock = Instant::now();
     let limits = Limits { conflicts: None, deadline: Some(clock + opt.sat_time) };
-    let mut enc = Encoding::new(p, false);
+    let mut enc = Encoding::new(p);
     enc.prefer(keep);
     let first = match enc.solve(&[], limits) {
         Answer::Found(b) => b,

@@ -278,85 +278,136 @@ pub fn count_conflicts(p: &Problem, sc: &School, most: usize) -> Vec<Conflict> {
 
 // -------------------------------------------------------------------- search
 
-/// Conflicts found by SAT. `skip` are items already explained; they are left
-/// out so that every conflict reported is a separate problem. Returns `None`
-/// when time ran out before anything could be decided.
-fn search_conflicts(
-    p: &Problem,
-    skip: &[Item],
-    most: usize,
-    deadline: Instant,
-) -> Option<Vec<Conflict>> {
-    let mut enc = Encoding::new(p, true);
-    let switches = enc.switches.clone().unwrap_or_default();
-    let mut gone: Vec<Item> = skip.to_vec();
-    let mut out = vec![];
-    let find = Limits { deadline: Some(deadline), conflicts: None };
-    let test = Limits { deadline: Some(deadline), conflicts: Some(20_000) };
+/// A SAT encoding whose assumptions are `Item`s.
+struct Search<'a> {
+    p: &'a Problem,
+    enc: Encoding<'a>,
+}
 
-    while out.len() < most {
-        let lit_of = |enc: &Encoding, i: &Item| match i {
-            Item::Req(r) => switches[*r],
-            Item::Rooms(set) => enc
-                .pools
-                .iter()
-                .find(|x| x.rooms == *set)
-                .and_then(|x| x.switch)
-                .expect("known set of rooms"),
-        };
-        let all = |enc: &Encoding| -> Vec<Item> {
-            let reqs = (0..p.reqs.len()).map(Item::Req);
-            let pools = enc.pools.iter().map(|x| Item::Rooms(x.rooms.clone()));
-            reqs.chain(pools).filter(|i| !gone.contains(i)).collect()
-        };
-        let core_of = |enc: &Encoding, set: &[Item]| -> Vec<Item> {
-            let core = enc.solver.core();
-            set.iter().filter(|i| core.contains(&lit_of(enc, i))).cloned().collect()
-        };
-        let mut set = loop {
-            let set = all(&enc);
-            let lits: Vec<Lit> = set.iter().map(|i| lit_of(&enc, i)).collect();
-            match enc.solve(&lits, find) {
-                Answer::NewPool => continue,
-                Answer::Impossible => break core_of(&enc, &set),
-                Answer::Found(_) => return Some(out),
-                Answer::Limit if out.is_empty() => return None,
-                Answer::Limit => return Some(out),
-            }
-        };
-        // Deletion, lessons first: a short list of lessons reads best.
-        let mut minimal = true;
-        for x in set.clone() {
-            if !set.contains(&x) {
-                continue; // already gone with a smaller core
-            }
-            let rest: Vec<Item> = set.iter().filter(|y| **y != x).cloned().collect();
-            let lits: Vec<Lit> = rest.iter().map(|i| lit_of(&enc, i)).collect();
-            let answer = loop {
-                match enc.solve(&lits, test) {
-                    Answer::NewPool => continue,
-                    a => break a,
-                }
-            };
-            match answer {
-                Answer::Impossible => set = core_of(&enc, &rest),
-                Answer::Limit => minimal = false,
-                _ => {}
+impl<'a> Search<'a> {
+    fn new(p: &'a Problem, included: impl Fn(usize) -> bool) -> Search<'a> {
+        Search { p, enc: Encoding::explaining(p, included) }
+    }
+
+    fn lit(&mut self, i: &Item) -> Lit {
+        match i {
+            Item::Req(r) => self.enc.switches.as_ref().expect("explain mode")[*r],
+            Item::Rooms(set) => {
+                let k = self.enc.pool(set);
+                self.enc.pools[k].switch.expect("explain mode")
             }
         }
-        gone.extend(set.iter().cloned());
-        out.push(Conflict { items: sorted(set), cause: Cause::Search, count: None, minimal });
     }
-    Some(out)
+
+    /// Everything known so far that is not in `gone`.
+    fn all(&self, gone: &[Item]) -> Vec<Item> {
+        let reqs = (0..self.p.reqs.len()).map(Item::Req);
+        let pools = self.enc.pools.iter().map(|x| Item::Rooms(x.rooms.clone()));
+        reqs.chain(pools).filter(|i| !gone.contains(i)).collect()
+    }
+
+    /// `Err(core)` when the items contradict each other.
+    fn solve(&mut self, items: &[Item], limits: Limits) -> Result<Answer, Vec<Item>> {
+        let lits: Vec<Lit> = items.iter().map(|i| self.lit(i)).collect();
+        match self.enc.solve(&lits, limits) {
+            Answer::Impossible => {
+                let core = self.enc.solver.core();
+                let mine = items.iter().zip(&lits).filter(|(_, l)| core.contains(l));
+                Err(mine.map(|(i, _)| i.clone()).collect())
+            }
+            a => Ok(a),
+        }
+    }
+}
+
+/// Drop items from a contradictory set as long as it stays contradictory.
+/// The flag says whether every remaining item is known to be needed.
+fn shrink(p: &Problem, mut set: Vec<Item>, deadline: Instant) -> (Vec<Item>, bool) {
+    // Lessons outside the set play no part, which keeps this encoding small.
+    let included = |c: usize| {
+        let pinned = |i: &Item| p.pins.iter().any(|x| x.0 == c && *i == Item::Req(x.2));
+        set.iter().any(|i| *i == Item::Req(c) || pinned(i))
+    };
+    let mut search = Search::new(p, included);
+    let test = Limits { deadline: Some(deadline), conflicts: Some(20_000) };
+    let mut minimal = true;
+    // Lessons come first: a short list of lessons reads best.
+    for x in set.clone() {
+        if !set.contains(&x) {
+            continue; // already gone with a smaller core
+        }
+        let rest: Vec<Item> = set.iter().filter(|y| **y != x).cloned().collect();
+        loop {
+            match search.solve(&rest, test) {
+                // A rule about rooms outside the set: not in force here.
+                Ok(Answer::NewPool) => continue,
+                Ok(Answer::Limit) => minimal = false,
+                Ok(_) => {}
+                Err(core) => set = core,
+            }
+            break;
+        }
+    }
+    (set, minimal)
+}
+
+/// Conflicts found by SAT. `gone` are items already explained; they are left
+/// out so that every conflict reported is a separate problem.
+fn search_conflicts(
+    p: &Problem,
+    mut gone: Vec<Item>,
+    most: usize,
+    deadline: Instant,
+) -> Vec<Conflict> {
+    let mut out = vec![];
+    if most == 0 {
+        return out;
+    }
+    let mut search = Search::new(p, |_| true);
+    let limits = Limits { deadline: Some(deadline), conflicts: None };
+    while out.len() < most {
+        let set = search.all(&gone);
+        match search.solve(&set, limits) {
+            Ok(Answer::NewPool) => continue,
+            Ok(_) => break,
+            Err(core) => {
+                let (set, minimal) = shrink(p, core, deadline);
+                gone.extend(set.iter().cloned());
+                out.push(Conflict {
+                    items: sorted(set),
+                    cause: Cause::Search,
+                    count: None,
+                    minimal,
+                });
+            }
+        }
+    }
+    out
 }
 
 /// Up to `most` separate conflicts of an unsolvable problem.
 pub fn explain(p: &Problem, sc: &School, most: usize, deadline: Instant) -> Vec<Conflict> {
-    let mut out = count_conflicts(p, sc, most);
-    if out.len() < most {
-        let skip: Vec<Item> = out.iter().flat_map(|c| c.items.clone()).collect();
-        out.extend(search_conflicts(p, &skip, most - out.len(), deadline).unwrap_or_default());
+    let mut out: Vec<Conflict> = vec![];
+    for c in count_conflicts(p, sc, usize::MAX) {
+        if out.len() >= most {
+            break;
+        }
+        // Counting looks at one teacher, class or set of rooms alone; the set
+        // may be smaller still when everything is considered.
+        let (items, minimal) = shrink(p, c.items.clone(), deadline);
+        let smaller = items.len() < c.items.len();
+        let c = if smaller {
+            Conflict { items: sorted(items), cause: Cause::Search, count: None, minimal }
+        } else {
+            Conflict { minimal, ..c }
+        };
+        if !out.iter().any(|o| o.items.iter().all(|i| c.items.contains(i))) {
+            out.push(c);
+        }
     }
+    let gone = out.iter().flat_map(|c| c.items.clone()).collect();
+    let more = search_conflicts(p, gone, most - out.len(), deadline);
+    out.extend(more);
     out
 }
 
