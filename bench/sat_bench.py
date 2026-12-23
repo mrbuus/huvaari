@@ -5,8 +5,10 @@
     python bench/sat_bench.py [--timeout 30] [--markdown FILE]
 
 Every formula is generated here from a fixed seed, so runs are repeatable.
-All solvers run one at a time in a child process with the same time limit;
-the time includes reading the formula. Answers are compared between solvers.
+All solvers run one at a time in a child process with the same time limit.
+For the other solvers only loading the clauses and solving is timed, not the
+start of Python or its reading of the file; for huvaari the whole process is
+timed. Answers are compared between solvers.
 """
 import argparse, itertools, math, os, random, subprocess, sys, tempfile, time
 
@@ -162,8 +164,8 @@ def factor(rng, bits, prime=False):
 FAMILIES = [
     ("random 3-SAT, ratio 4.26, 250 vars", ksat, [(250, 4.26)] * 8),
     ("random 3-SAT, ratio 4.8, 250 vars (unsat)", ksat, [(250, 4.8)] * 5),
-    ("random 5-SAT, ratio 21, 90 vars", ksat, [(90, 21, 5)] * 5),
-    ("planted 3-SAT, 5000 vars", ksat, [(5000, 4.2, 3, True)] * 4),
+    ("random 5-SAT, ratio 21, 60 vars", ksat, [(60, 21, 5)] * 5),
+    ("planted 3-SAT, ratio 4.2, 500 vars", ksat, [(500, 4.2, 3, True)] * 4),
     ("pigeonhole 8-10", pigeonhole, [(8,), (9,), (10,)]),
     ("parity chains 24-36", parity, [(24,), (28,), (32,), (36,)]),
     ("quasigroup with holes, order 33", quasigroup, [(33, 420)] * 5),
@@ -174,12 +176,15 @@ FAMILIES = [
 ]
 
 CHILD = """
-import sys, time
+import os, sys, time
 from pysat.formula import CNF
 from pysat.solvers import Solver
-s = Solver(name=sys.argv[2], bootstrap_with=CNF(from_file=sys.argv[1]))
-sys.stdout.write("SAT" if s.solve() else "UNSAT"); sys.stdout.flush()
-import os; os._exit(0)
+cnf = CNF(from_file=sys.argv[1])
+t = time.perf_counter()
+s = Solver(name=sys.argv[2], bootstrap_with=cnf)
+r = s.solve()
+print("SAT" if r else "UNSAT", time.perf_counter() - t, flush=True)
+os._exit(0)
 """
 
 
@@ -195,7 +200,7 @@ def run(cmd, timeout):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--timeout", type=float, default=30)
-    ap.add_argument("--only", default="", help="run families whose name contains this text")
+    ap.add_argument("--only", default="", help="run families whose name contains one of these comma separated texts")
     ap.add_argument("--solvers", default="", help="comma separated subset of the other solvers")
     ap.add_argument("--markdown")
     ap.add_argument("--keep", help="write the formulas to this directory and keep them")
@@ -208,7 +213,7 @@ def main():
     tmp = a.keep or tempfile.mkdtemp()
     os.makedirs(tmp, exist_ok=True)
     for title, gen, params in FAMILIES:
-        if a.only not in title:
+        if not any(t in title for t in a.only.split(",")):
             continue
         solved, total = dict.fromkeys(names, 0), dict.fromkeys(names, 0.0)
         for i, p in enumerate(params):
@@ -222,7 +227,10 @@ def main():
                     ans = {10: "SAT", 20: "UNSAT"}.get(r.returncode, "error") if r else None
                 else:
                     r, t = run([sys.executable, "-c", CHILD, path, others[name]], a.timeout)
-                    ans = (r.stdout or "error") if r else None
+                    ans = None
+                    if r:
+                        ans, t = (r.stdout.split() or ["error", t])[:2]
+                        t = float(t)
                 total[name] += t
                 solved[name] += ans is not None
                 if ans:
@@ -241,7 +249,9 @@ def main():
     )
     print("\nsolved / total, summed time (a timeout counts as the limit)\n\n" + head + body)
     if a.markdown:
-        open(a.markdown, "w").write(head + body)
+        new = not os.path.exists(a.markdown)
+        with open(a.markdown, "a") as f:  # parts of a long run add up
+            f.write(head * new + body)
     sys.exit(1 if bad else 0)
 
 

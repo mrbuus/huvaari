@@ -47,7 +47,11 @@ thead th{background:#eef1f5}
 .s{width:auto;table-layout:auto}
 .s td+td{text-align:right}
 @media print{
-body{padding:0;max-width:none;font-size:12px}
+body{padding:0;max-width:none;font-size:11px;line-height:1.25}
+th,td{padding:2px 4px}
+.l{padding:1px 5px}
+.l span,.g tbody th small{font-size:10px}
+tr{break-inside:avoid}
 nav,.x{display:none}
 h2{display:none}
 section{break-after:page;overflow:visible}
