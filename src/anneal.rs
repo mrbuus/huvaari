@@ -115,9 +115,7 @@ impl<'a> State<'a> {
         for (n, &i) in mine.iter().enumerate() {
             let b = &self.blocks[i as usize];
             days |= 1 << (b.slot / self.p.periods);
-            for t in b.slot..b.slot + b.len {
-                cost += course.hour_cost[t];
-            }
+            cost += course.hour_cost[b.slot..b.slot + b.len].iter().sum::<u32>();
             if let Some(r) = b.room {
                 let k = course.rooms.iter().position(|&x| x == r).expect("room suits the course");
                 cost += course.room_cost[k] * b.len as u32;

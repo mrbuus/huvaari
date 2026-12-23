@@ -218,6 +218,11 @@ impl<'a> Encoding<'a> {
             s.add_clause(&cl);
         }
 
+        // The variables that say one of these courses is taught in hour `t`.
+        let taught_at = |cs: &[usize], t: usize| -> Vec<Lit> {
+            cs.iter().filter_map(|&c| e.taught[c][t]).collect()
+        };
+
         // Nobody is in two places at once.
         let mut done: Vec<Vec<usize>> = vec![];
         let mut of: Vec<Vec<usize>> = vec![vec![]; p.people.len()];
@@ -231,8 +236,7 @@ impl<'a> Encoding<'a> {
                 continue;
             }
             for t in 0..slots {
-                let xs: Vec<Lit> = cs.iter().filter_map(|&c| e.taught[c][t]).collect();
-                at_most(&mut s, &xs, 1, &[]);
+                at_most(&mut s, &taught_at(cs, t), 1, &[]);
             }
             done.push(cs.clone());
         }
@@ -246,7 +250,7 @@ impl<'a> Encoding<'a> {
             for d in 0..p.days {
                 let mut busy = vec![];
                 for t in d * p.periods..(d + 1) * p.periods {
-                    let xs: Vec<Lit> = of[person].iter().filter_map(|&c| e.taught[c][t]).collect();
+                    let xs = taught_at(&of[person], t);
                     if xs.is_empty() {
                         continue;
                     }
